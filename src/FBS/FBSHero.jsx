@@ -4,6 +4,12 @@ import Author from "../components/Author";
 /* ── Shared exports reused elsewhere on the FBS review page ─────────────── */
 export const AFFILIATE_LINK = "https://fbs.partners?ibl=876040&ibp=35444511";
 
+// One name for the Kenyan-client regulator, used everywhere on the page.
+// Belize's regulator is now the Financial Services Commission (FSC), formerly the IFSC.
+export const KENYA_REGULATOR = "FSC Belize";
+export const KENYA_REGULATOR_FULL =
+  "Financial Services Commission (FSC) of Belize, formerly the IFSC";
+
 export function ShieldIcon({ className = "w-4 h-4" }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" className={className}>
@@ -79,7 +85,7 @@ export function ScoreRing({ score, size = 104 }) {
       className="relative shrink-0"
       style={{ width: size, height: size }}
     >
-      <svg width={size} height={size} className="-rotate-90">
+      <svg width={size} height={size} className="-rotate-90" aria-hidden="true">
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -123,7 +129,8 @@ const defaultBroker = {
   score: "8.7",
   founded: "2009",
   headquarters: "Belize",
-  regulation: ["CySEC", "ASIC", "IFSC"],
+  kenyanRegulator: KENYA_REGULATOR,
+  groupLicences: ["CySEC", "ASIC"],
   affiliateLink: AFFILIATE_LINK,
 };
 
@@ -133,7 +140,11 @@ function Stars({ score }) {
   const filled = Math.round((parseFloat(score) / 10) * 5);
 
   return (
-    <span className="text-amber-400 text-base tracking-wide">
+    <span
+      className="text-amber-400 text-base tracking-wide"
+      role="img"
+      aria-label={`Rated ${score} out of 10`}
+    >
       {"★".repeat(filled)}
       {"☆".repeat(5 - filled)}
     </span>
@@ -149,7 +160,10 @@ export default function FBSHero({ broker = defaultBroker }) {
       <div className="max-w-4xl mx-auto px-[5vw] py-8">
 
         {/* Breadcrumb */}
-        <div className="flex items-center gap-2 text-[0.7rem] text-zinc-600 mb-6">
+        <nav
+          aria-label="Breadcrumb"
+          className="flex items-center gap-2 text-[0.7rem] text-zinc-600 mb-6"
+        >
           <Link
             to="/"
             className="hover:text-zinc-400 transition-colors no-underline"
@@ -157,7 +171,7 @@ export default function FBSHero({ broker = defaultBroker }) {
             Home
           </Link>
 
-          <span>›</span>
+          <span aria-hidden="true">›</span>
 
           <Link
             to="/brokers"
@@ -166,12 +180,12 @@ export default function FBSHero({ broker = defaultBroker }) {
             Brokers
           </Link>
 
-          <span>›</span>
+          <span aria-hidden="true">›</span>
 
-          <span className="text-zinc-400">
+          <span className="text-zinc-400" aria-current="page">
             {broker.name}
           </span>
-        </div>
+        </nav>
 
         {/* Hero content */}
         <div className="flex items-start gap-6 flex-wrap">
@@ -205,7 +219,7 @@ export default function FBSHero({ broker = defaultBroker }) {
             <div className="flex items-center gap-3 flex-wrap mb-2">
 
               <h1 className="text-2xl font-semibold text-zinc-50">
-                {broker.name} Kenya Review 2026: $1 Minimum Deposit & Cent Account
+                {broker.name} Kenya Review 2026: Regulation, $1 Minimum Deposit & Cent Account
               </h1>
 
               <span className="text-[0.62rem] font-semibold px-2.5 py-0.5 rounded-full bg-linear-to-r from-green-600 to-green-500 text-black tracking-wide">
@@ -220,12 +234,17 @@ export default function FBSHero({ broker = defaultBroker }) {
             {/* Author */}
             <Author />
 
-            {/* Regulation */}
-            <div className="flex flex-wrap gap-x-6 gap-y-1 text-[0.78rem] text-zinc-500 mb-5">
+            {/* Regulation — Kenyan-client regulator first, group licences clearly separated */}
+            <div className="flex flex-col gap-1 text-[0.78rem] text-zinc-500 mb-5">
               <span>
-                Regulated by:{" "}
+                Regulator for Kenyan clients:{" "}
+                <span className="text-zinc-300">{broker.kenyanRegulator}</span>{" "}
+                (not CMA-licensed)
+              </span>
+              <span>
+                Group licences, not covering Kenyan clients:{" "}
                 <span className="text-zinc-300">
-                  {broker.regulation.join(", ")}
+                  {broker.groupLicences.join(", ")}
                 </span>
               </span>
             </div>
@@ -240,7 +259,7 @@ export default function FBSHero({ broker = defaultBroker }) {
               >
                 Create {broker.name} Account
 
-                <span className="text-md font-bold">
+                <span className="text-md font-bold" aria-hidden="true">
                   →
                 </span>
               </a>
@@ -249,12 +268,15 @@ export default function FBSHero({ broker = defaultBroker }) {
           </div>
         </div>
 
-        {/* SEO intro paragraph */}
+        {/* Intro: answers the regulation question first, then the $1 deposit */}
         <p className="mt-6 max-w-2xl text-sm leading-relaxed text-zinc-400">
-          FBS Kenya offers the lowest entry point of any broker on our list.
-          Start trading with just $1 via M-Pesa on the Cent account. One of the
-          most popular forex brokers across Kenya and East Africa, FBS is best
-          suited to beginners who want real market exposure with minimal risk.
+          {broker.name} is not regulated by Kenya's CMA. Kenyan clients trade
+          under its Belize entity, regulated by {broker.kenyanRegulator}. Even so,
+          it is one of the most-used brokers in Kenya, because the Cent account
+          opens with a $1 minimum deposit (1 dollar) via M-Pesa. Standard
+          accounts start at $100. Below: what $1 actually buys, how each
+          account compares, and the regulation trade-offs to weigh before you
+          deposit.
         </p>
 
       </div>
