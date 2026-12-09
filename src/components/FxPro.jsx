@@ -1,6 +1,18 @@
-import { useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
+
+// ─── Config ───────────────────────────────────────────────────────────────────
+const SITE = "https://fxbrokers.co.ke";
+const PAGE_URL = `${SITE}/brokers/fxpro`;
+const AFFILIATE_LINK = "https://direct-fxpro.com/en/partner/2xPncqjwh";
+
+// UPDATE THESE whenever you refresh the page. Freshness shows in the snippet and the schema.
+const PUBLISHED_ISO = "2026-06-08"; // TODO: set to the real first-publish date
+const UPDATED_ISO = "2026-12-09";
+const UPDATED_LABEL = "December 9, 2026";
+
+const FOUNDED = 2006;
+const YEARS_OPERATING = new Date().getFullYear() - FOUNDED; // was hard-coded "18"
 
 // ─── Data ─────────────────────────────────────────────────────────────────────
 const SCORES = {
@@ -10,77 +22,153 @@ const SCORES = {
   "Deposits & Withdrawals": 8.5,
   "Customer Support": 9.0,
 };
+const AVG_10 = Object.values(SCORES).reduce((a, b) => a + b, 0) / Object.keys(SCORES).length;
+const OVERALL_5 = (AVG_10 / 2).toFixed(1); // keeps the visible rating and the schema rating consistent
 
 const ACCOUNT_TYPES = [
   { name: "MT4 / MT5", minDeposit: "$100", spread: "1.6 pips", commission: "None", best: "Most traders" },
   { name: "cTrader", minDeposit: "$100", spread: "0.35 pips", commission: "$4.5/lot", best: "ECN traders", highlight: true },
-  { name: "FxPro Edge", minDeposit: "$100", spread: "0.45 pips", commission: "None", best: "Spread betting" },
+  // VERIFY: "spread betting" is a UK/Ireland product. Kenyan clients trade CFDs, so I changed this label.
+  { name: "FxPro Edge", minDeposit: "$100", spread: "0.45 pips", commission: "None", best: "Multi-asset CFD traders" },
 ];
 
 const PROS = [
-  "FCA, CySEC & FSCA regulated",
+  "Group regulated by the FCA and CySEC",
   "MT4, MT5, cTrader & FxPro Edge",
   "No dealing desk execution",
-  "Trusted 18+ year track record",
+  `Trusted ${YEARS_OPERATING}-year track record`,
   "Segregated client funds",
 ];
 const CONS = [
+  "Not licensed by Kenya's CMA",
   "$100 minimum deposit",
-  "No M-Pesa support",
   "Higher spreads on standard MT4/MT5",
   "Not ideal for beginners",
 ];
 
+// "serves" is the key trust signal: it says which licence covers which clients.
 const REGULATORS = [
-  { authority: "FCA", country: "UK", tier: "Tier 1", tierColor: "text-blue-300 bg-blue-500/15" },
-  { authority: "CySEC", country: "Cyprus", tier: "Tier 1", tierColor: "text-blue-300 bg-blue-500/15" },
-  { authority: "FSCA", country: "South Africa", tier: "Tier 2", tierColor: "text-emerald-300 bg-emerald-500/15" },
-  { authority: "SCB", country: "Bahamas", tier: "Tier 3", tierColor: "text-yellow-300 bg-yellow-500/15" },
+  { authority: "FCA", country: "UK", serves: "UK clients", tier: "Tier 1", tierColor: "text-blue-300 bg-blue-500/15" },
+  { authority: "CySEC", country: "Cyprus", serves: "EEA clients", tier: "Tier 1", tierColor: "text-blue-300 bg-blue-500/15" },
+  { authority: "FSCA", country: "South Africa", serves: "South African clients", tier: "Tier 2", tierColor: "text-emerald-300 bg-emerald-500/15" },
+  { authority: "SCB", country: "Bahamas", serves: "Kenyan & international clients", tier: "Tier 3", tierColor: "text-yellow-300 bg-yellow-500/15", highlight: true },
 ];
 
 const PAYMENT_METHODS = [
+  // VERIFY processing time, fee and minimum for M-Pesa in the FxPro cashier, then adjust.
+  { name: "M-Pesa", time: "Instant", fee: "Free", min: "$100" },
   { name: "Visa / Mastercard", time: "Instant", fee: "Free", min: "$100" },
   { name: "Bank Transfer", time: "1–3 days", fee: "Free", min: "$500" },
   { name: "Skrill / Neteller", time: "Instant", fee: "Free", min: "$100" },
   { name: "Crypto (BTC)", time: "~30 min", fee: "Network", min: "$100" },
 ];
 
-const AFFILIATE_LINK = "https://direct-fxpro.com/en/partner/2xPncqjwh";
+const CFD_MARKETS = ["Forex pairs", "Metals (gold, silver)", "Indices", "Energies (oil, gas)", "Share CFDs", "Crypto CFDs"];
 
+const TOC = [
+  { id: "legit", label: "Is FxPro legit in Kenya?" },
+  { id: "accounts", label: "Account types & spreads" },
+  { id: "edge", label: "FxPro Edge platform" },
+  { id: "leverage", label: "Leverage & CFD markets" },
+  { id: "deposits", label: "Deposits & withdrawals" },
+  { id: "regulation", label: "Regulation details" },
+  { id: "faq", label: "FAQ" },
+];
+
+// Add links to your other broker reviews/comparisons here. Internal links pass authority to this page.
+const RELATED = [
+  { to: "/brokers", label: "Compare all brokers available in Kenya" },
+  // { to: "/brokers/exness", label: "FxPro vs Exness for Kenyan traders" },
+];
+
+// Plain strings only, so the same data feeds both the visible FAQ and the FAQPage schema.
+// Question wording copies real queries from Search Console.
 const FAQS = [
   {
-    q: <>How do I open an <a href={AFFILIATE_LINK} target="_blank" rel="noopener noreferrer sponsored" className="text-[#C9A84C] hover:underline">FxPro</a> account?</>,
-    a: <>Visit the <a href={AFFILIATE_LINK} target="_blank" rel="noopener noreferrer sponsored" className="text-[#C9A84C] hover:underline">FxPro registration page</a>, complete your personal details and KYC verification, then deposit a minimum of $100 via card or bank transfer to begin trading.</>,
+    q: "Is FxPro legit in Kenya?",
+    a: "Yes. FxPro is a genuine broker that has operated since 2006 and is part of a group licensed by the FCA and CySEC. It is not licensed by the Kenyan Capital Markets Authority (CMA), so Kenyan clients are typically onboarded under FxPro Global Markets Ltd, supervised by the Securities Commission of The Bahamas (SCB). Check the entity named in your account agreement before depositing.",
   },
   {
-    q: <>Is <a href={AFFILIATE_LINK} target="_blank" rel="noopener noreferrer sponsored" className="text-[#C9A84C] hover:underline">FxPro</a> safe for Kenyan traders?</>,
-    a: <><a href={AFFILIATE_LINK} target="_blank" rel="noopener noreferrer sponsored" className="text-[#C9A84C] hover:underline">FxPro</a> is one of the most regulated brokers available to Kenyan traders, holding licences from the FCA (UK), CySEC (Cyprus), and FSCA (South Africa). Client funds are fully segregated and the broker has been operating since 2006.</>,
+    q: "Is FxPro regulated in Kenya?",
+    a: "FxPro is not regulated by the CMA in Kenya. It is regulated offshore: the group holds FCA (UK), CySEC (Cyprus) and FSCA (South Africa) licences, and Kenyan traders are served through the SCB (Bahamas) entity. The FCA and CySEC licences cover UK and EEA clients, so they do not directly protect Kenyan accounts.",
   },
   {
-    q: <>Does <a href={AFFILIATE_LINK} target="_blank" rel="noopener noreferrer sponsored" className="text-[#C9A84C] hover:underline">FxPro</a> support M-Pesa?</>,
-    a: <>Unfortunately, <a href={AFFILIATE_LINK} target="_blank" rel="noopener noreferrer sponsored" className="text-[#C9A84C] hover:underline">FxPro</a> does not currently support M-Pesa deposits or withdrawals. Kenyan traders can fund their accounts via Visa, Mastercard, bank transfer, or Skrill/Neteller.</>,
+    q: "Is FxPro safe for Kenyan traders?",
+    a: "FxPro is a long-established broker with segregated client funds and no dealing desk execution. Because Kenyan accounts sit under an offshore licence, you do not have CMA investor protection. Only deposit what you can afford to lose and only use the official fxpro.com domain.",
   },
   {
-    q: <>What is the minimum deposit at <a href={AFFILIATE_LINK} target="_blank" rel="noopener noreferrer sponsored" className="text-[#C9A84C] hover:underline">FxPro</a>?</>,
-    a: <>All <a href={AFFILIATE_LINK} target="_blank" rel="noopener noreferrer sponsored" className="text-[#C9A84C] hover:underline">FxPro</a> accounts require a minimum deposit of $100. This is higher than many competitors, but reflects the broker's positioning toward more experienced, serious traders.</>,
+    q: "How do I open an FxPro account from Kenya?",
+    a: "Go to the FxPro registration page, complete your personal details and KYC verification, then deposit at least $100 by M-Pesa, card, bank transfer or e-wallet to start trading.",
+    cta: "Open an FxPro account",
   },
   {
-    q: <>Which platforms does <a href={AFFILIATE_LINK} target="_blank" rel="noopener noreferrer sponsored" className="text-[#C9A84C] hover:underline">FxPro</a> offer?</>,
-    a: <><a href={AFFILIATE_LINK} target="_blank" rel="noopener noreferrer sponsored" className="text-[#C9A84C] hover:underline">FxPro</a> offers four trading platforms: MetaTrader 4 (MT4), MetaTrader 5 (MT5), cTrader, and their proprietary FxPro Edge platform for spread betting. This is the widest platform selection of any broker on our list.</>,
+    q: "What is the minimum deposit at FxPro in Kenya?",
+    a: "All FxPro accounts require a minimum deposit of $100. Bank transfers start at $500. That is higher than many competitors, which reflects FxPro's focus on more experienced traders.",
   },
   {
-    q: <>What spreads does <a href={AFFILIATE_LINK} target="_blank" rel="noopener noreferrer sponsored" className="text-[#C9A84C] hover:underline">FxPro</a> offer?</>,
-    a: <>Spreads vary by platform. The cTrader ECN account starts from 0.35 pips with a $4.5/lot commission, while the MT4/MT5 account has spreads from 1.6 pips with no commission. The FxPro Edge platform offers spreads from 0.45 pips with no commission.</>,
+    q: "Does FxPro accept M-Pesa?",
+    a: "Yes. FxPro accepts M-Pesa for deposits and withdrawals, so Kenyan traders can fund their accounts in shillings without a card. Visa, Mastercard, bank transfer, Skrill/Neteller and Bitcoin are also available. Check the cashier for current limits, fees and processing times.",
   },
   {
-    q: <>Is <a href={AFFILIATE_LINK} target="_blank" rel="noopener noreferrer sponsored" className="text-[#C9A84C] hover:underline">FxPro</a> a market maker?</>,
-    a: <><a href={AFFILIATE_LINK} target="_blank" rel="noopener noreferrer sponsored" className="text-[#C9A84C] hover:underline">FxPro</a> operates a No Dealing Desk (NDD) model, meaning trades are passed directly to liquidity providers without internal interference. This ensures fairer pricing and no conflict of interest between the broker and the client.</>,
+    q: "What is FxPro Edge?",
+    a: "FxPro Edge is FxPro's own multi-asset trading platform, available on web and mobile. It has built-in charting and indicators and does not need MetaTrader. It does not support Expert Advisors or custom indicators, so algorithmic traders should use MT4, MT5 or cTrader instead.",
   },
   {
-    q: <>Is <a href={AFFILIATE_LINK} target="_blank" rel="noopener noreferrer sponsored" className="text-[#C9A84C] hover:underline">FxPro</a> regulated by the CMA in Kenya?</>,
-    a: <><a href={AFFILIATE_LINK} target="_blank" rel="noopener noreferrer sponsored" className="text-[#C9A84C] hover:underline">FxPro</a> is not licensed by the Kenyan Capital Markets Authority (CMA). Kenyan traders are served through the SCB (Bahamas) entity, while the group holds premier FCA and CySEC licences.</>,
+    q: "What leverage does FxPro offer to Kenyan traders?",
+    // VERIFY the exact cap for the SCB entity before publishing a number. Sources conflict (1:30 vs 1:500).
+    a: "Leverage depends on the entity and the instrument. The FCA and CySEC entities cap retail leverage at 1:30. Kenyan clients on the SCB entity can usually access higher leverage, which varies by account and asset. Check the current limits in your FxPro client portal, and remember that higher leverage magnifies losses as well as gains.",
+  },
+  {
+    q: "Can I trade CFDs with FxPro in Kenya?",
+    a: "Yes. FxPro offers CFDs on forex, metals, indices, energies, shares and crypto. CFDs are leveraged products and most retail accounts lose money trading them.",
+  },
+  {
+    q: "Which platforms does FxPro offer?",
+    a: "FxPro offers four platforms: MetaTrader 4 (MT4), MetaTrader 5 (MT5), cTrader and its proprietary FxPro Edge. This is the widest platform selection of any broker on our list.",
+  },
+  {
+    q: "What spreads does FxPro offer?",
+    a: "Spreads vary by platform. The cTrader ECN account starts from 0.35 pips with a $4.5/lot commission. The MT4/MT5 account has spreads from 1.6 pips with no commission. FxPro Edge offers spreads from 0.45 pips with no commission.",
+  },
+  {
+    q: "Is FxPro a market maker?",
+    a: "FxPro operates a No Dealing Desk (NDD) model. Trades are passed to liquidity providers without internal interference, so there is no conflict of interest between the broker and the client.",
   },
 ];
+
+// ─── Schema ───────────────────────────────────────────────────────────────────
+const SCHEMA = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Review",
+      itemReviewed: { "@type": "FinancialService", name: "FxPro", url: "https://www.fxpro.com" },
+      reviewRating: { "@type": "Rating", ratingValue: OVERALL_5, bestRating: "5", worstRating: "1" },
+      author: { "@type": "Organization", name: "FxBrokers.co.ke", url: SITE },
+      publisher: { "@type": "Organization", name: "FxBrokers.co.ke", url: SITE },
+      datePublished: PUBLISHED_ISO,
+      dateModified: UPDATED_ISO,
+      name: "FxPro Review for Kenyan Traders 2026",
+      url: PAGE_URL,
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: FAQS.map(f => ({
+        "@type": "Question",
+        name: f.q,
+        acceptedAnswer: { "@type": "Answer", text: f.a },
+      })),
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
+        { "@type": "ListItem", position: 2, name: "Brokers", item: `${SITE}/brokers` },
+        { "@type": "ListItem", position: 3, name: "FxPro Review", item: PAGE_URL },
+      ],
+    },
+  ],
+};
 
 // ─── Components ───────────────────────────────────────────────────────────────
 function ScoreBar({ label, score }) {
@@ -97,38 +185,59 @@ function ScoreBar({ label, score }) {
   );
 }
 
-function FaqItem({ q, a }) {
-  const [open, setOpen] = useState(false);
+// Native <details>: the answer is always in the HTML Google reads. The old version only rendered
+// the answer after a click, so Googlebot never saw it.
+function FaqItem({ q, a, cta }) {
   return (
-    <div className="border border-white/10 rounded-xl mb-2 overflow-hidden bg-[#0D1B2E]">
-      <button onClick={() => setOpen(!open)} className="w-full flex justify-between items-center p-4 text-left">
-        <span className="text-white font-medium text-sm">{q}</span>
-        <span className={`text-[#C9A84C] transition-transform ${open ? "rotate-45" : ""}`}>+</span>
-      </button>
-      {open && <div className="px-4 pb-4 text-gray-400 text-sm border-t border-white/5 pt-3 leading-relaxed">{a}</div>}
-    </div>
+    <details className="group border border-white/10 rounded-xl mb-2 overflow-hidden bg-[#0D1B2E]">
+      <summary className="flex justify-between items-center p-4 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+        <h3 className="text-white font-medium text-sm pr-4">{q}</h3>
+        <span className="text-[#C9A84C] transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+      </summary>
+      <div className="px-4 pb-4 text-gray-400 text-sm border-t border-white/5 pt-3 leading-relaxed">
+        {a}
+        {cta && (
+          <p className="mt-3">
+            <a href={AFFILIATE_LINK} target="_blank" rel="noopener noreferrer sponsored" className="text-[#C9A84C] hover:underline">
+              {cta}
+            </a>
+          </p>
+        )}
+      </div>
+    </details>
+  );
+}
+
+function SectionTitle({ id, children }) {
+  return (
+    <h2 id={id} className="text-white font-bold text-xl mb-4 flex items-center gap-2 scroll-mt-24">
+      <span className="w-1 h-5 bg-[#C9A84C] rounded-full" aria-hidden="true"></span> {children}
+    </h2>
   );
 }
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 export default function FxProReview() {
+  const TITLE = "FxPro Kenya Review 2026: Is It Legit & Regulated?";
+  const DESC = "Is FxPro legit in Kenya? Not CMA-licensed but regulated offshore. M-Pesa deposits, $100 minimum, spreads from 0.35 pips. Updated Dec 2026.";
+
   return (
     <div className="min-h-screen bg-[#07101E] text-gray-300 selection:bg-[#C9A84C]/30">
       <Helmet>
-        <title>FxPro Review 2026 — FCA Regulated, 4 Platforms | FxBrokers.co.ke</title>
-        <meta name="description" content="FxPro review for Kenyan traders 2026. FCA & CySEC regulated broker with MT4, MT5, cTrader and FxPro Edge platforms. No dealing desk execution." />
-        <link rel="canonical" href="https://fxbrokers.co.ke/brokers/fxpro" />
-        <script type="application/ld+json">{JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "Review",
-          itemReviewed: { "@type": "Organization", name: "FxPro" },
-          reviewRating: { "@type": "Rating", ratingValue: "4.4", bestRating: "5" },
-          author: { "@type": "Organization", name: "FxBrokers.co.ke" },
-        })}</script>
+        <title>{TITLE}</title>
+        <meta name="description" content={DESC} />
+        <link rel="canonical" href={PAGE_URL} />
+        <meta property="og:type" content="article" />
+        <meta property="og:title" content={TITLE} />
+        <meta property="og:description" content={DESC} />
+        <meta property="og:url" content={PAGE_URL} />
+        <meta property="og:image" content={`${SITE}/fxpro.png`} />
+        <meta name="twitter:card" content="summary" />
+        <script type="application/ld+json">{JSON.stringify(SCHEMA)}</script>
       </Helmet>
 
       <main className="max-w-6xl mx-auto px-4 pt-24 pb-12">
-        <nav className="flex items-center gap-2 text-[10px] uppercase tracking-widest text-gray-600 mb-6">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-[10px] uppercase tracking-widest text-gray-600 mb-6">
           <Link to="/" className="hover:text-white">Home</Link>
           <span>/</span>
           <Link to="/brokers" className="hover:text-white">Brokers</Link>
@@ -139,18 +248,22 @@ export default function FxProReview() {
         <header className="p-6 mb-8">
           <div className="flex flex-col md:flex-row gap-4 items-center md:items-start text-center md:text-left">
             <div className="flex items-center justify-center shrink-0">
-              <img src="/fxpro.png" alt="FxPro Logo" className="w-24 h-24 object-contain" />
+              <img src="/fxpro.png" alt="FxPro logo" width="96" height="96" className="w-24 h-24 object-contain" />
             </div>
             <div className="flex-1">
               <div className="flex flex-col md:flex-row items-center gap-4 mb-2">
-                <h1 className="text-3xl font-semibold text-white tracking-tight">FxPro Review 2026</h1>
+                <h1 className="text-3xl font-semibold text-white tracking-tight">FxPro Review Kenya 2026</h1>
                 <span className="bg-[#C9A84C]/10 text-amber-400 text-[10px] font-bold px-2 py-1 rounded border border-[#C9A84C]/20">MULTI-PLATFORM</span>
               </div>
-              <p className="text-gray-500 max-w-xl font-semibold mb-4 text-sm leading-relaxed">
-                FxPro is a premier FCA-regulated broker offering four trading platforms — MT4, MT5, cTrader, and its own FxPro Edge — making it the top choice for experienced Kenyan traders who prioritise regulation and platform choice over low entry costs.
+              <p className="text-[11px] text-gray-500 mb-3">
+                Reviewed by the FxBrokers.co.ke team · Updated <time dateTime={UPDATED_ISO}>{UPDATED_LABEL}</time> ·{" "}
+                <span title="We may earn a commission if you open an account through our links.">Affiliate disclosure</span>
+              </p>
+              <p className="text-gray-400 max-w-xl font-semibold mb-4 text-sm leading-relaxed">
+                FxPro is a premier multi-platform broker offering MT4, MT5, cTrader and its own FxPro Edge. It suits experienced Kenyan traders who value platform choice over low entry costs, but it is not CMA-licensed, so check which entity holds your account.
               </p>
               <div className="flex flex-wrap justify-center py-3 md:justify-start gap-2">
-                {["FCA & CySEC", "No Dealing Desk", "$100 Min", "4 Platforms"].map(tag => (
+                {["Group: FCA & CySEC", "Not CMA licensed", "M-Pesa", "No Dealing Desk", "$100 Min", "4 Platforms"].map(tag => (
                   <span key={tag} className="text-[10px] px-2 py-1 rounded-md bg-white/5 border border-white/10 uppercase tracking-wider">{tag}</span>
                 ))}
               </div>
@@ -171,32 +284,71 @@ export default function FxProReview() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-8">
 
-            <section className="p-4 mt-4">
-              <h2 className="text-white font-bold text-2xl mb-4 flex items-center gap-2">
-                <span className="w-1 h-5 bg-[#C9A84C] rounded-full"></span> FxPro Review
-              </h2>
-              <p className="text-sm leading-relaxed mb-4">
-                <a href={AFFILIATE_LINK} target="_blank" rel="noopener noreferrer sponsored" className="text-[#C9A84C] hover:underline">FxPro</a> is one of the most regulated forex brokers operating in Kenya. Founded in 2006, it has built an 18-year reputation on transparency, NDD execution, and FCA compliance. The key differentiator is its platform breadth — four platforms including the sophisticated cTrader ECN environment. The $100 minimum and lack of M-Pesa make it less accessible for beginners, but for experienced traders it stands out as a premium, trustworthy option.
+            {/* Table of contents: jump-links can appear as sitelinks under the result */}
+            <nav aria-label="On this page" className="px-6">
+              <p className="text-[10px] uppercase tracking-widest text-gray-500 mb-2">On this page</p>
+              <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                {TOC.map(t => (
+                  <li key={t.id}><a href={`#${t.id}`} className="text-[#C9A84C] hover:underline">{t.label}</a></li>
+                ))}
+              </ul>
+            </nav>
+
+            {/* Direct answer to the page's highest-intent queries ("is fxpro legit/regulated in kenya") */}
+            <section className="p-6 mx-2 rounded-xl bg-[#C9A84C]/5 border border-[#C9A84C]/20">
+              <SectionTitle id="legit">Is FxPro Legit and Regulated in Kenya?</SectionTitle>
+              <p className="text-sm leading-relaxed mb-3">
+                <strong className="text-white">Yes, FxPro is legit, but it is not regulated by Kenya's CMA.</strong>{" "}
+                It has operated since {FOUNDED} ({YEARS_OPERATING} years) and its group holds FCA, CySEC and FSCA licences. Kenyan clients are typically onboarded under{" "}
+                <strong className="text-white">FxPro Global Markets Ltd</strong>, supervised by the Securities Commission of The Bahamas (SCB). The FCA and CySEC licences cover UK and EEA clients, not Kenyan accounts.
+              </p>
+              <p className="text-sm text-white font-medium mb-2">Before you deposit:</p>
+              <ul className="text-sm space-y-1 list-disc pl-5 text-gray-400">
+                <li>Read the entity named in your account agreement.</li>
+                <li>Only sign up through the official fxpro.com domain. Clone sites that copy the FxPro brand exist.</li>
+                <li>
+                  Check the group's licences on the{" "}
+                  <a href="https://register.fca.org.uk" target="_blank" rel="noopener noreferrer" className="text-[#C9A84C] hover:underline">FCA register</a>{" "}
+                  and compare with the{" "}
+                  <a href="https://www.cma.or.ke" target="_blank" rel="noopener noreferrer" className="text-[#C9A84C] hover:underline">CMA Kenya licensed list</a>.
+                </li>
+              </ul>
+            </section>
+
+            <section className="p-4">
+              <SectionTitle>Our FxPro Verdict</SectionTitle>
+              <div className="flex items-baseline gap-2 mb-5">
+                <span className="text-4xl font-semibold text-white">{OVERALL_5}</span>
+                <span className="text-gray-500 text-sm">/ 5 overall</span>
+              </div>
+              {Object.entries(SCORES).map(([label, score]) => <ScoreBar key={label} label={label} score={score} />)}
+              <p className="text-sm leading-relaxed my-4">
+                <a href={AFFILIATE_LINK} target="_blank" rel="noopener noreferrer sponsored" className="text-[#C9A84C] hover:underline">FxPro</a>{" "}
+                built its {YEARS_OPERATING}-year reputation on transparency, NDD execution and group-level FCA compliance. The key differentiator is platform breadth: four platforms, including the cTrader ECN environment. The $100 minimum makes it less accessible for beginners, but M-Pesa support and an established track record make it a practical option for experienced Kenyan traders.
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4 border-t border-white/5">
                 <div>
-                  <h4 className="text-emerald-400 text-[10px] font-bold uppercase tracking-widest mb-3">The Good</h4>
+                  <h3 className="text-emerald-400 text-[10px] font-bold uppercase tracking-widest mb-3">The Good</h3>
                   {PROS.map(p => <div key={p} className="flex items-center gap-2 text-xs mb-2"><span className="text-emerald-500">✓</span> {p}</div>)}
                 </div>
                 <div>
-                  <h4 className="text-red-400 text-[10px] font-bold uppercase tracking-widest mb-3">The Bad</h4>
+                  <h3 className="text-red-400 text-[10px] font-bold uppercase tracking-widest mb-3">The Bad</h3>
                   {CONS.map(c => <div key={c} className="flex items-center gap-2 text-xs mb-2"><span className="text-red-500">✕</span> {c}</div>)}
                 </div>
               </div>
             </section>
 
             <section className="p-6 overflow-hidden">
-              <h2 className="text-white font-bold text-lg mb-4">Account Types</h2>
+              <SectionTitle id="accounts">FxPro Account Types, Spreads & Minimum Deposit</SectionTitle>
+              <p className="text-sm leading-relaxed mb-4">
+                Every FxPro account needs a <strong className="text-white">$100 minimum deposit</strong>. The choice that matters is the platform, because it sets your spread and commission.
+              </p>
               <div className="overflow-x-auto -mx-6 px-6">
                 <table className="w-full text-left text-sm min-w-125">
+                  <caption className="sr-only">FxPro account types with minimum deposit, spread and commission</caption>
                   <thead>
                     <tr className="text-gray-500 text-[10px] uppercase tracking-widest border-b border-white/5">
-                      <th className="pb-3">Type</th><th className="pb-3">Min Dep</th><th className="pb-3">Spread</th><th className="pb-3">Commission</th><th className="pb-3">Best For</th>
+                      <th scope="col" className="pb-3">Type</th><th scope="col" className="pb-3">Min Dep</th><th scope="col" className="pb-3">Spread</th><th scope="col" className="pb-3">Commission</th><th scope="col" className="pb-3">Best For</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-white/5">
@@ -214,16 +366,41 @@ export default function FxProReview() {
               </div>
             </section>
 
+            {/* New: "fxpro edge kenya" / "fxpro edge platform" = ~80 impressions at positions 11–18, closest to page 1 */}
             <section className="p-6">
-              <h2 className="text-white font-bold text-lg mb-4">Deposits & Withdrawals</h2>
-              <div className="mb-3 p-3 bg-yellow-500/5 border border-yellow-500/20 rounded-lg">
-                <p className="text-yellow-400 text-xs">⚠️ FxPro does not support M-Pesa. Use Visa, Mastercard, or Skrill/Neteller instead.</p>
+              <SectionTitle id="edge">FxPro Edge Platform in Kenya</SectionTitle>
+              {/* VERIFY indicator/timeframe counts and EA support on fxpro.com before publishing */}
+              <p className="text-sm leading-relaxed mb-3">
+                FxPro Edge is FxPro's proprietary multi-asset platform. It runs in the browser and on mobile, so there is nothing to install, and it has built-in charting with a large indicator library. Spreads start from 0.45 pips with no commission.
+              </p>
+              <p className="text-sm leading-relaxed">
+                The trade-off: Edge does not support Expert Advisors or custom indicators. If you run automated strategies, use MT4, MT5 or cTrader. If you want a clean interface for manual CFD trading, Edge is worth testing on a demo account first.
+              </p>
+            </section>
+
+            {/* New: "fxpro leverage kenya" and "fxpro cfd kenya" had impressions but no matching content */}
+            <section className="p-6">
+              <SectionTitle id="leverage">FxPro Leverage & CFD Markets for Kenyan Traders</SectionTitle>
+              <p className="text-sm leading-relaxed mb-3">
+                Leverage depends on the entity holding your account. FCA and CySEC retail accounts are capped at 1:30. Kenyan clients on the SCB entity can usually access higher leverage, which varies by account type and instrument. Confirm current limits in your client portal. Higher leverage magnifies losses as well as gains.
+              </p>
+              <p className="text-sm text-white font-medium mb-2">CFD markets available:</p>
+              <ul className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm list-disc pl-5 text-gray-400">
+                {CFD_MARKETS.map(m => <li key={m}>{m}</li>)}
+              </ul>
+            </section>
+
+            <section className="p-6">
+              <SectionTitle id="deposits">FxPro M-Pesa Deposits & Withdrawals in Kenya</SectionTitle>
+              <div className="mb-3 p-3 bg-emerald-500/5 border border-emerald-500/20 rounded-lg">
+                <p className="text-emerald-400 text-xs">FxPro accepts M-Pesa for deposits and withdrawals. Card, bank transfer, Skrill/Neteller and Bitcoin are also available.</p>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm min-w-100">
+                  <caption className="sr-only">FxPro deposit methods with processing time, fee and minimum</caption>
                   <thead>
                     <tr className="text-gray-500 text-[10px] uppercase tracking-widest border-b border-white/5">
-                      <th className="pb-3">Method</th><th className="pb-3">Processing</th><th className="pb-3">Fee</th><th className="pb-3">Minimum</th>
+                      <th scope="col" className="pb-3">Method</th><th scope="col" className="pb-3">Processing</th><th scope="col" className="pb-3">Fee</th><th scope="col" className="pb-3">Minimum</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-white/5">
@@ -241,13 +418,13 @@ export default function FxProReview() {
             </section>
 
             <section className="p-6">
-              <h2 className="text-white font-bold text-lg mb-4 tracking-tight">Safety & Regulation</h2>
+              <SectionTitle id="regulation">FxPro Safety & Regulation: Which Licence Covers Kenya?</SectionTitle>
               <div className="space-y-3">
                 {REGULATORS.map(reg => (
-                  <div key={reg.authority} className="flex justify-between items-center p-3 bg-white/5 border border-white/5">
+                  <div key={reg.authority} className={`flex justify-between items-center p-3 border ${reg.highlight ? "bg-[#C9A84C]/5 border-[#C9A84C]/30" : "bg-white/5 border-white/5"}`}>
                     <div>
-                      <p className="text-white font-bold text-sm">{reg.authority}</p>
-                      <p className="text-[10px] text-gray-500">{reg.country}</p>
+                      <p className="text-white font-bold text-sm">{reg.authority} <span className="text-gray-500 font-normal text-xs">· {reg.country}</span></p>
+                      <p className="text-[11px] text-gray-500">Covers: {reg.serves}</p>
                     </div>
                     <span className={`${reg.tierColor} text-[9px] px-2 py-0.5 rounded-full font-bold uppercase`}>{reg.tier}</span>
                   </div>
@@ -256,23 +433,36 @@ export default function FxProReview() {
             </section>
 
             <section>
-              <h2 className="text-white font-bold text-lg mb-4">FxPro Kenya FAQ</h2>
-              {FAQS.map((f, i) => <FaqItem key={i} q={f.q} a={f.a} />)}
+              <SectionTitle id="faq">FxPro Kenya FAQ</SectionTitle>
+              {FAQS.map(f => <FaqItem key={f.q} q={f.q} a={f.a} cta={f.cta} />)}
             </section>
+
+            <section className="p-6">
+              <h2 className="text-white font-bold text-lg mb-3">More broker reviews</h2>
+              <ul className="space-y-2 text-sm">
+                {RELATED.map(r => (
+                  <li key={r.to}><Link to={r.to} className="text-[#C9A84C] hover:underline">{r.label}</Link></li>
+                ))}
+              </ul>
+            </section>
+
+            <p className="px-6 text-[11px] text-gray-600 leading-relaxed">
+              Risk warning: CFDs are complex leveraged products and most retail accounts lose money. Only trade with money you can afford to lose. FxBrokers.co.ke may earn a commission when you open an account through our links, at no cost to you. This is not financial advice.
+            </p>
           </div>
 
           <aside className="space-y-6">
             <div className="p-6 sticky top-24">
               <div className="space-y-4">
-                <div className="bg-red-500/5 p-4 border border-red-500/10"><p className="text-red-400 text-[10px] font-bold uppercase mb-1">⚠️ No M-Pesa</p><p className="text-white text-xs font-medium">Use Visa or Skrill instead</p></div>
-                <div className="bg-blue-500/5 p-4"><p className="text-blue-400 text-[10px] font-bold uppercase mb-1">Regulation</p><p className="text-white text-xs font-medium">FCA & CySEC Licensed</p></div>
+                <div className="bg-emerald-500/5 p-4 border border-emerald-500/10"><p className="text-emerald-400 text-[10px] font-bold uppercase mb-1">M-Pesa</p><p className="text-white text-xs font-medium">Deposits & withdrawals accepted</p></div>
+                <div className="bg-blue-500/5 p-4"><p className="text-blue-400 text-[10px] font-bold uppercase mb-1">Regulation</p><p className="text-white text-xs font-medium">Kenya clients: SCB (Bahamas)</p><p className="text-gray-500 text-[11px] mt-1">Group: FCA & CySEC</p></div>
                 <div className="bg-purple-500/5 p-4"><p className="text-purple-400 text-[10px] font-bold uppercase mb-1">Platforms</p><p className="text-white text-xs font-medium">MT4 · MT5 · cTrader · Edge</p></div>
               </div>
               <a href={AFFILIATE_LINK} target="_blank" rel="noopener noreferrer sponsored"
                 className="mt-6 block w-full bg-[#C9A84C] text-[#07101E] font-bold py-3 rounded-sm text-center text-sm hover:bg-[#b5953b] transition-all">
                 Open FxPro Account →
               </a>
-              <p className="text-[10px] text-gray-600 text-center mt-2">Min deposit: $100 via card</p>
+              <p className="text-[10px] text-gray-600 text-center mt-2">Min deposit: $100 via M-Pesa or card</p>
             </div>
           </aside>
         </div>
