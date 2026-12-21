@@ -10,7 +10,7 @@ const links = [
 ];
 
 const linkClass = ({ isActive }) =>
-  `px-3 py-2 text-base transition-colors ${isActive ? "text-black font-semibold" : "text-zinc-800 hover:text-zinc-500"}`;
+  `px-3 py-2 text-base transition-colors ${isActive ? "text-gray-100 font-semibold" : "text-zinc-100 hover:text-zinc-400"}`;
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
@@ -18,18 +18,18 @@ export default function Navbar() {
   return (
     <header className="font-[Manrope] bg-white">
       {/* Risk warning */}
-      <p className="bg-[#0b1426] px-4 py-3 text-center text-xs font-medium leading-snug text-white">
+      <p className="bg-[#0b1426] px-4 py-1 text-center text-xs font-sm leading-snug text-white">
         Trading forex and CFDs involves a high risk of loss and may not suit every investor. Prices can move
         quickly, and you can lose more than your initial deposit. Only trade with money you can afford to lose.
       </p>
 
-      <nav className="sticky top-0 z-50 bg-white" aria-label="Main navigation">
-        <div className="mx-auto flex h-18 max-w-7xl items-center justify-between px-3">
+      <nav className="sticky top-0 z-50 bg-gray-900" aria-label="Main navigation">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-3">
           <div className="flex items-center gap-10">
-            <Link to="/" className="text-2xl font-bold tracking-tight text-black no-underline">
-              <span className="rounded bg-[#FFE600] px-1.5">fx</span>brokers.co.ke
+            <Link to="/" className="text-2xl font-bold tracking-tight text-gray-100 no-underline">
+              <span className="rounded bg-[#FFE600] text-black px-1.5">fx</span>brokers.co.ke
             </Link>
-            <div className="hidden items-center gap-3 md:flex">
+            <div className="hidden text-gray-100 items-center gap-3 md:flex">
               {links.map((l) => (
                 <NavLink key={l.href} to={l.href} className={linkClass}>
                   {l.label}

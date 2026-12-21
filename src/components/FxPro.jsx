@@ -25,25 +25,20 @@ const SCORES = {
 const AVG_10 = Object.values(SCORES).reduce((a, b) => a + b, 0) / Object.keys(SCORES).length;
 const OVERALL_5 = (AVG_10 / 2).toFixed(1); // keeps the visible rating and the schema rating consistent
 
-const ACCOUNT_TYPES = [
-  { name: "MT4 / MT5", minDeposit: "$100", spread: "1.6 pips", commission: "None", best: "Most traders" },
-  { name: "cTrader", minDeposit: "$100", spread: "0.35 pips", commission: "$4.5/lot", best: "ECN traders", highlight: true },
-  // VERIFY: "spread betting" is a UK/Ireland product. Kenyan clients trade CFDs, so I changed this label.
-  { name: "FxPro Edge", minDeposit: "$100", spread: "0.45 pips", commission: "None", best: "Multi-asset CFD traders" },
-];
-
 const PROS = [
   "Group regulated by the FCA and CySEC",
-  "MT4, MT5, cTrader & FxPro Edge",
+  "Offers upto 4 account types (Nano, Standard, Raw+ and Elite)",
+  "Offers Unlimiteed Leverage, which is good for experienced traders",
+  "Supports M-Pesa deposits and withdrawals",
+  "Rebates 0f $1.5 per lot on Elite account",
   "No dealing desk execution",
   `Trusted ${YEARS_OPERATING}-year track record`,
   "Segregated client funds",
 ];
 const CONS = [
   "Not licensed by Kenya's CMA",
-  "$100 minimum deposit",
-  "Higher spreads on standard MT4/MT5",
-  "Not ideal for beginners",
+  "$100 minimum deposit on FxPro Raw+ account and $1,000 on FxPro Elite account which is higher for most beginner traders",
+  "Commissions on Raw+ and Elite accounts ( $3.5er 1 lot per side )",
 ];
 
 // "serves" is the key trust signal: it says which licence covers which clients.
@@ -64,6 +59,46 @@ const PAYMENT_METHODS = [
 ];
 
 const CFD_MARKETS = ["Forex pairs", "Metals (gold, silver)", "Indices", "Energies (oil, gas)", "Share CFDs", "Crypto CFDs"];
+
+const NANO_ROWS = [
+  ["Spreads", "Floating, from 1.2"],
+  ["Commission", "-"],
+  ["Rebate", "-"],
+  ["Leverage", "up to 1:Unlimited"],
+  ["Margin call/Stop-out level", "10% / 0%"],
+  ["Minimum trade size", "0.01 Lot"],
+  ["Trade step size", "0.01 Lot"],
+];
+
+const STANDARD_ROWS = [
+  ["Spreads", "Floating, from 1.2"],
+  ["Commission", "-"],
+  ["Rebate", "0 per lot"],
+  ["Leverage", "up to 1:Unlimited"],
+  ["Margin call/Stop-out level", "10% / 0%"],
+  ["Minimum trade size", "0.01 Lot"],
+  ["Trade step size", "0.01 Lot"],
+];
+
+const RAW_ROWS = [
+  ["Spreads", "Floating, from 0"],
+  ["Commission", "$3.5 per lot"],
+  ["Rebate", "0 per lot"],
+  ["Leverage", "up to 1:Unlimited"],
+  ["Margin call/Stop-out level", "10% / 0%"],
+  ["Minimum trade size", "0.01 Lot"],
+  ["Trade step size", "0.01 Lot"],
+];
+
+const ELITE_ROWS = [
+  ["Spreads", "Floating, from 0"],
+  ["Commission", "$3.5 per lot per side"],
+  ["Rebate", "1.5 per lot"],
+  ["Leverage", "up to 1:Unlimited"],
+  ["Margin call/Stop-out level", "10% / 0%"],
+  ["Minimum trade size", "0.01 Lot"],
+  ["Trade step size", "0.01 Lot"],
+];
 
 const TOC = [
   { id: "legit", label: "Is FxPro legit in Kenya?" },
@@ -179,7 +214,7 @@ function ScoreBar({ label, score }) {
         <span className="text-white font-bold">{score}/10</span>
       </div>
       <div className="h-1.5 bg-white/10 rounded-full overflow-hidden">
-        <div className="h-full bg-[#C9A84C]" style={{ width: `${score * 10}%` }} />
+        <div className="h-full bg-green-400" style={{ width: `${score * 10}%` }} />
       </div>
     </div>
   );
@@ -216,6 +251,21 @@ function SectionTitle({ id, children }) {
   );
 }
 
+function AccountCard({ name, children }) {
+  return (
+    <article className="flex flex-col rounded-lg border border-white/10 bg-[#0D1B2E] p-4 md:w-80 md:shrink-0 md:snap-start">
+      <h3 className="text-lg font-semibold text-white mb-2">{name} Account</h3>
+      {children}
+      <div className="mt-auto pt-4">
+        <a href={AFFILIATE_LINK} target="_blank" rel="noopener noreferrer sponsored"
+          className="block w-full bg-red-600 text-gray-100 text-md font-bold py-2.5 px-2 rounded-full text-center hover:bg-[#b5953b] transition-all">
+          Open {name} Account
+        </a>
+      </div>
+    </article>
+  );
+}
+
 // ─── Page ─────────────────────────────────────────────────────────────────────
 export default function FxProReview() {
   const TITLE = "FxPro Kenya Review 2026: Is It Legit & Regulated?";
@@ -236,7 +286,7 @@ export default function FxProReview() {
         <script type="application/ld+json">{JSON.stringify(SCHEMA)}</script>
       </Helmet>
 
-      <main className="max-w-6xl mx-auto px-4 pt-24 pb-12">
+      <main className="max-w-6xl mx-auto px-4 pt-10 pb-12">
         <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-[10px] uppercase tracking-widest text-gray-600 mb-6">
           <Link to="/" className="hover:text-white">Home</Link>
           <span>/</span>
@@ -245,10 +295,10 @@ export default function FxProReview() {
           <span className="text-gray-400">FxPro Review</span>
         </nav>
 
-        <header className="p-6 mb-8">
+        <header className="p-3 mb-4">
           <div className="flex flex-col md:flex-row gap-4 items-center md:items-start text-center md:text-left">
             <div className="flex items-center justify-center shrink-0">
-              <img src="/fxpro.png" alt="FxPro logo" width="96" height="96" className="w-24 h-24 object-contain" />
+              <img src="/fxpro.png" alt="FxPro logo" width="96" height="96" className="w-24 h-24 object-contain rounded-lg" />
             </div>
             <div className="flex-1">
               <div className="flex flex-col md:flex-row items-center gap-4 mb-2">
@@ -259,18 +309,14 @@ export default function FxProReview() {
                 Reviewed by the FxBrokers.co.ke team · Updated <time dateTime={UPDATED_ISO}>{UPDATED_LABEL}</time> ·{" "}
                 <span title="We may earn a commission if you open an account through our links.">Affiliate disclosure</span>
               </p>
-              <p className="text-gray-400 max-w-xl font-semibold mb-4 text-sm leading-relaxed">
+              <p className="text-gray-400 max-w-xl text-start font-semibold mb-4 text-sm leading-relaxed">
                 FxPro is a premier multi-platform broker offering MT4, MT5, cTrader and its own FxPro Edge. It suits experienced Kenyan traders who value platform choice over low entry costs, but it is not CMA-licensed, so check which entity holds your account.
+                FxPro Kenya offers 4 account types; FxPro Nano ( best for beginners) , FxPro Standard , FxPro Raw+ (Best for Pro traders) and FxPro Elite (Best for VIP traders). The minimum deposit varies across the account types, FxPro Nano account offers a minimum deposit 0f 3,000 cents, FxPro Standard account offers a minimum deposit of Kes 750, FxPro Raw+ account (minimum deposit of $100) and FxPro Elite account (minimum deposit of $1,000).
               </p>
-              <div className="flex flex-wrap justify-center py-3 md:justify-start gap-2">
-                {["Group: FCA & CySEC", "Not CMA licensed", "M-Pesa", "No Dealing Desk", "$100 Min", "4 Platforms"].map(tag => (
-                  <span key={tag} className="text-[10px] px-2 py-1 rounded-md bg-white/5 border border-white/10 uppercase tracking-wider">{tag}</span>
-                ))}
-              </div>
               <div className="w-full md:w-auto flex pt-4 gap-2">
                 <a href={AFFILIATE_LINK} target="_blank" rel="noopener noreferrer sponsored"
-                  className="w-full md:w-44 bg-[#C9A84C] text-[#07101E] font-bold py-2 rounded-sm text-center hover:bg-[#b5953b] transition-all">
-                  Open Account
+                  className="w-full md:w-44 bg-red-600 text-gray-100 font-bold py-2.5 rounded-sm text-center hover:bg-[#b5953b] transition-all">
+                  Join FxPro Now
                 </a>
                 <a href={AFFILIATE_LINK} target="_blank" rel="noopener noreferrer sponsored"
                   className="w-full md:w-44 border border-white/10 py-2 rounded-sm text-center text-sm hover:bg-white/5 transition-all">
@@ -281,15 +327,16 @@ export default function FxProReview() {
           </div>
         </header>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1">
+          {/* min-w-0 lets the account row scroll instead of widening the column */}
           <div className="lg:col-span-2 space-y-8">
 
             {/* Table of contents: jump-links can appear as sitelinks under the result */}
             <nav aria-label="On this page" className="px-6">
-              <p className="text-[10px] uppercase tracking-widest text-gray-500 mb-2">On this page</p>
+              <p className="text-md text-gray-200 mb-2">On this page</p>
               <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
                 {TOC.map(t => (
-                  <li key={t.id}><a href={`#${t.id}`} className="text-[#C9A84C] hover:underline">{t.label}</a></li>
+                  <li key={t.id}><a href={`#${t.id}`} className="text-green-500 hover:underline">{t.label}</a></li>
                 ))}
               </ul>
             </nav>
@@ -308,9 +355,9 @@ export default function FxProReview() {
                 <li>Only sign up through the official fxpro.com domain. Clone sites that copy the FxPro brand exist.</li>
                 <li>
                   Check the group's licences on the{" "}
-                  <a href="https://register.fca.org.uk" target="_blank" rel="noopener noreferrer" className="text-[#C9A84C] hover:underline">FCA register</a>{" "}
+                  <a href="https://register.fca.org.uk" target="_blank" rel="noopener noreferrer" className="text-green-500 hover:underline">FCA register</a>{" "}
                   and compare with the{" "}
-                  <a href="https://www.cma.or.ke" target="_blank" rel="noopener noreferrer" className="text-[#C9A84C] hover:underline">CMA Kenya licensed list</a>.
+                  <a href="https://www.cma.or.ke" target="_blank" rel="noopener noreferrer" className="text-green-500 hover:underline">CMA Kenya licensed list</a>.
                 </li>
               </ul>
             </section>
@@ -323,7 +370,7 @@ export default function FxProReview() {
               </div>
               {Object.entries(SCORES).map(([label, score]) => <ScoreBar key={label} label={label} score={score} />)}
               <p className="text-sm leading-relaxed my-4">
-                <a href={AFFILIATE_LINK} target="_blank" rel="noopener noreferrer sponsored" className="text-[#C9A84C] hover:underline">FxPro</a>{" "}
+                <a href={AFFILIATE_LINK} target="_blank" rel="noopener noreferrer sponsored" className="text-green-500 hover:underline">FxPro</a>{" "}
                 built its {YEARS_OPERATING}-year reputation on transparency, NDD execution and group-level FCA compliance. The key differentiator is platform breadth: four platforms, including the cTrader ECN environment. The $100 minimum makes it less accessible for beginners, but M-Pesa support and an established track record make it a practical option for experienced Kenyan traders.
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4 border-t border-white/5">
@@ -332,7 +379,7 @@ export default function FxProReview() {
                   {PROS.map(p => <div key={p} className="flex items-center gap-2 text-xs mb-2"><span className="text-emerald-500">✓</span> {p}</div>)}
                 </div>
                 <div>
-                  <h3 className="text-red-400 text-[10px] font-bold uppercase tracking-widest mb-3">The Bad</h3>
+                  <h3 className="text-red-400 text-[10px] font-bold uppercase tracking-widest mb-3">Disadvantages</h3>
                   {CONS.map(c => <div key={c} className="flex items-center gap-2 text-xs mb-2"><span className="text-red-500">✕</span> {c}</div>)}
                 </div>
               </div>
@@ -341,28 +388,70 @@ export default function FxProReview() {
             <section className="p-6 overflow-hidden">
               <SectionTitle id="accounts">FxPro Account Types, Spreads & Minimum Deposit</SectionTitle>
               <p className="text-sm leading-relaxed mb-4">
-                Every FxPro account needs a <strong className="text-white">$100 minimum deposit</strong>. The choice that matters is the platform, because it sets your spread and commission.
+                FxPro Kenya offers 4 account types; FxPro Nano ( best for beginners) , FxPro Standard , FxPro Raw+ (Best for Pro traders) and FxPro Elite (Best for VIP traders). The minimum deposit varies across the account types, FxPro Nano account offers a minimum deposit 0f 3,000 cents, FxPro Standard account offers a minimum deposit of Kes 750, FxPro Raw+ account offers a minimum deposit of $100 and FxPro Elite account offers a minimum deposit of $1,000. The spreads and commissions also vary across the account types.
               </p>
-              <div className="overflow-x-auto -mx-6 px-6">
-                <table className="w-full text-left text-sm min-w-125">
-                  <caption className="sr-only">FxPro account types with minimum deposit, spread and commission</caption>
-                  <thead>
-                    <tr className="text-gray-500 text-[10px] uppercase tracking-widest border-b border-white/5">
-                      <th scope="col" className="pb-3">Type</th><th scope="col" className="pb-3">Min Dep</th><th scope="col" className="pb-3">Spread</th><th scope="col" className="pb-3">Commission</th><th scope="col" className="pb-3">Best For</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-white/5">
-                    {ACCOUNT_TYPES.map(acc => (
-                      <tr key={acc.name} className={acc.highlight ? "text-[#C9A84C]" : ""}>
-                        <td className="py-4 font-medium text-white">{acc.name}</td>
-                        <td className="py-4">{acc.minDeposit}</td>
-                        <td className="py-4">{acc.spread}</td>
-                        <td className="py-4 text-xs">{acc.commission}</td>
-                        <td className="py-4 text-xs text-gray-500">{acc.best}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+
+              {/* Mobile: stacked. Desktop: one horizontal row that scrolls */}
+              <div className="flex flex-col gap-4 md:flex-row md:overflow-x-auto md:snap-x md:pb-3">
+                <AccountCard name="FxPro Nano">
+                  <p className="text-sm leading-relaxed mb-2">Trade real markets on a cent-denominated balance with micro trade sizes. Start live trading from just 1 cent and move up to a Standard account as you grow.</p>
+                  <p className="text-sm leading-relaxed">Minimum Deposit - 3000 cents ( Minimum deposit refers to the minimum amount of funds you need to transfer into your account to activate it and start trading)</p>
+                  <table className="w-full text-left text-sm mt-2">
+                    <tbody className="divide-y divide-white/5">
+                      {NANO_ROWS.map(([label, value]) => (
+                        <tr key={label}>
+                          <td className="py-3 pr-3 font-medium text-white">{label}</td>
+                          <td className="py-3 text-xs text-right">{value}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </AccountCard>
+
+                <AccountCard name="FxPro Standard">
+                  <p className="text-sm leading-relaxed mb-2">Basic acount with ultra fast execution and low floating spreads. Ideal for smaller volumes and starters.</p>
+                  <p className="text-sm leading-relaxed">Minimum Deposit - Kes 750 ( Minimum deposit refers to the minimum amount of funds you need to transfer into your account to activate it and start trading)</p>
+                  <table className="w-full text-left text-sm mt-2">
+                    <tbody className="divide-y divide-white/5">
+                      {STANDARD_ROWS.map(([label, value]) => (
+                        <tr key={label}>
+                          <td className="py-3 pr-3 font-medium text-white">{label}</td>
+                          <td className="py-3 text-xs text-right">{value}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </AccountCard>
+
+                <AccountCard name="FxPro Raw+">
+                  <p className="text-sm leading-relaxed mb-2">Unparalleled pricing and ultra fast execution, with the added benefit of razor-sharp spreads starting at ZERO.</p>
+                  <p className="text-sm leading-relaxed">Minimum Deposit - $100 ( Minimum deposit refers to the minimum amount of funds you need to transfer into your account to activate it and start trading)</p>
+                  <table className="w-full text-left text-sm mt-2">
+                    <tbody className="divide-y divide-white/5">
+                      {RAW_ROWS.map(([label, value]) => (
+                        <tr key={label}>
+                          <td className="py-3 pr-3 font-medium text-white">{label}</td>
+                          <td className="py-3 text-xs text-right">{value}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </AccountCard>
+
+                <AccountCard name="FxPro Elite">
+                  <p className="text-sm leading-relaxed mb-2">Upgrade to FxPro's Elite Account for the ultimate trading experience. Enjoy all the features of Raw+ with exclusive rebates and VIP perks.</p>
+                  <p className="text-sm leading-relaxed">Minimum Deposit - $1,000 ( Minimum deposit refers to the minimum amount of funds you need to transfer into your account to activate it and start trading)</p>
+                  <table className="w-full text-left text-sm mt-2">
+                    <tbody className="divide-y divide-white/5">
+                      {ELITE_ROWS.map(([label, value]) => (
+                        <tr key={label}>
+                          <td className="py-3 pr-3 font-medium text-white">{label}</td>
+                          <td className="py-3 text-xs text-right">{value}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </AccountCard>
               </div>
             </section>
 
@@ -450,23 +539,18 @@ export default function FxProReview() {
               Risk warning: CFDs are complex leveraged products and most retail accounts lose money. Only trade with money you can afford to lose. FxBrokers.co.ke may earn a commission when you open an account through our links, at no cost to you. This is not financial advice.
             </p>
           </div>
-
-          <aside className="space-y-6">
-            <div className="p-6 sticky top-24">
-              <div className="space-y-4">
-                <div className="bg-emerald-500/5 p-4 border border-emerald-500/10"><p className="text-emerald-400 text-[10px] font-bold uppercase mb-1">M-Pesa</p><p className="text-white text-xs font-medium">Deposits & withdrawals accepted</p></div>
-                <div className="bg-blue-500/5 p-4"><p className="text-blue-400 text-[10px] font-bold uppercase mb-1">Regulation</p><p className="text-white text-xs font-medium">Kenya clients: SCB (Bahamas)</p><p className="text-gray-500 text-[11px] mt-1">Group: FCA & CySEC</p></div>
-                <div className="bg-purple-500/5 p-4"><p className="text-purple-400 text-[10px] font-bold uppercase mb-1">Platforms</p><p className="text-white text-xs font-medium">MT4 · MT5 · cTrader · Edge</p></div>
-              </div>
-              <a href={AFFILIATE_LINK} target="_blank" rel="noopener noreferrer sponsored"
-                className="mt-6 block w-full bg-[#C9A84C] text-[#07101E] font-bold py-3 rounded-sm text-center text-sm hover:bg-[#b5953b] transition-all">
-                Open FxPro Account →
-              </a>
-              <p className="text-[10px] text-gray-600 text-center mt-2">Min deposit: $100 via M-Pesa or card</p>
-            </div>
-          </aside>
         </div>
       </main>
+      {/* Sticky bottom CTA */}
+<div className="fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-[#07101E]/95 backdrop-blur px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+  <a href={AFFILIATE_LINK} target="_blank" rel="noopener noreferrer sponsored"
+    className="mx-auto block w-full max-w-md bg-linear-to-r from-red-500 to-red-600 text-gray-100 font-semibold py-2.5 rounded-lg text-center text-lg hover:bg-red-400 transition-all">
+    Open FxPro Account →
+  </a>
+</div>
+     <div className="justify-center flex items-center py-6 bg-[#07101E] border-t border-white/10">
+      <a rel="noopener" target="_blank" href="https://direct-fxpro.com/en/partner/2xPncqjwh"><img src="https://fxpro-cdn.cloud/repo/marketing-portal-direct/banners/gold-1-broker-bright-en-gm-300x250.png" alt="gold-1-broker-bright" width="300" height="250"/></a>
+      </div>
     </div>
   );
 }
