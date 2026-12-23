@@ -302,8 +302,7 @@ export default function FxProReview() {
             </div>
             <div className="flex-1">
               <div className="flex flex-col md:flex-row items-center gap-4 mb-2">
-                <h1 className="text-3xl font-semibold text-white tracking-tight">FxPro Review Kenya 2026</h1>
-                <span className="bg-[#C9A84C]/10 text-amber-400 text-[10px] font-bold px-2 py-1 rounded border border-[#C9A84C]/20">MULTI-PLATFORM</span>
+                <h1 className="text-3xl font-semibold text-white tracking-tight">FxPro Kenya Review 2026</h1>
               </div>
               <p className="text-[11px] text-gray-500 mb-3">
                 Reviewed by the FxBrokers.co.ke team · Updated <time dateTime={UPDATED_ISO}>{UPDATED_LABEL}</time> ·{" "}

@@ -59,7 +59,7 @@ export default function Navbar() {
         </div>
 
         {open && (
-          <div className="flex flex-col border-t border-zinc-200 bg-white px-6 py-3 md:hidden">
+          <div className="flex flex-col border-t border-zinc-200 bg-gray-900 px-6 py-3 md:hidden">
             {links.map((l) => (
               <NavLink key={l.href} to={l.href} onClick={() => setOpen(false)} className={linkClass}>
                 {l.label}
