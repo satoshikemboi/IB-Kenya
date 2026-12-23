@@ -27,7 +27,7 @@ export default function Navbar() {
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-3">
           <div className="flex items-center gap-10">
             <Link to="/" className="text-2xl font-bold tracking-tight text-gray-100 no-underline">
-              <span className="rounded bg-[#FFE600] text-black px-1.5">fx</span>brokers.co.ke
+              fxbrokers.co.ke
             </Link>
             <div className="hidden text-gray-100 items-center gap-3 md:flex">
               {links.map((l) => (
@@ -41,7 +41,7 @@ export default function Navbar() {
           <div className="flex items-center gap-3">
             <Link
               to="/brokers"
-              className="rounded-md bg-[#FFE600] px-5 py-2.5 text-base font-semibold text-black no-underline hover:brightness-95"
+              className="rounded-md bg-[#FFE600] px-5 py-2 text-base font-semibold text-black no-underline hover:brightness-95"
             >
               Find my broker
             </Link>
