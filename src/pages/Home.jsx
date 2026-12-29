@@ -95,10 +95,10 @@ export default function Home() {
                 Compare all brokers, read reviews, decide which broker fits your trading style then open your account.
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <a href="#compare" data-cta="hero-compare" className={`${primaryBtn} text-lg shadow-lg shadow-green-900/20`}>
+                <a href="/brokers" data-cta="hero-compare" className={`${primaryBtn} text-lg shadow-lg shadow-green-900/20`}>
                   Compare all brokers
                 </a>
-                <Link to="/brokers" className={`rounded-full border-2 border-[#0b3d2e] px-7 py-3 text-center font-semibold text-[#0b3d2e] hover:bg-white ${focus}`}>
+                <Link to="/brokers/best-forex-brokers-kenya" className={`rounded-full border-2 border-[#0b3d2e] px-7 py-3 text-center font-semibold text-[#0b3d2e] hover:bg-white ${focus}`}>
                   View top picks | {YEAR}
                 </Link>
               </div>
