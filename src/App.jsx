@@ -26,13 +26,14 @@ const Exness           = lazy(() => import("./exness/Exness"));
 const JustMarkets      = lazy(() => import("./justmarkets/JustMarkets"));
 const HFM              = lazy(() => import("./components/HFM"));
 const XM               = lazy(() => import("./components/XM"));
-const FxPro            = lazy(() => import("./components/FxPro"));
+const FxPro            = lazy(() => import("./fxpro/FxPro"));
 const FBS              = lazy(() => import("./FBS/FBS"));
 const FxPesa           = lazy(() => import("./components/FxPesa"));
 const FPMarkets        = lazy(() => import("./components/FpMarkets"));
 const Deriv            = lazy(() => import("./components/Deriv"));
 const Fusion           = lazy(() => import("./components/Fusion"));
 const HowToSignUp      =lazy(() => import("./exness/HowToSignUp"));
+const FxProTutorials     = lazy(() => import("./fxpro/FxProTotorials"));
 const Top5ForexBrokersKenya = lazy(() => import("./categories/Top5ForexBrokersKenya"));
 import HighLeverageBrokersKenya from "./categories/HighLeverageBrokersKenya";
 
@@ -99,6 +100,8 @@ export default function App() {
                 <Route path="/brokers/deriv" element={<Deriv />} />
                 <Route path="/brokers/fusion-markets" element={<Fusion />} />
                 <Route path="/how-to-sign-up-exness-kenya" element={<HowToSignUp />} />
+
+                <Route path="/brokers/fxpro-tutorials" element={<FxProTutorials />} />
 
                 {/* Dynamic Review Route (Fallback for other slugs) */}
                 <Route path="/brokers/:slug" element={<BrokerReview />} />
